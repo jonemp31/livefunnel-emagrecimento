@@ -75,7 +75,7 @@ export default function WelcomePopup({
 
         {/* Title */}
         <h2 className="popup__title">
-          {title || (<>Amor, estou online agora...<br />Quer conversar comigo?</>)}
+          {title || (<>Nova Receita Do Mounjaro de Pobre<br />Perca Até 10KG de Gordura Em 30 Dias</>)}
         </h2>
 
         {/* CTA Button */}

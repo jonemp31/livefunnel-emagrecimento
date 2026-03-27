@@ -1,9 +1,9 @@
 import type { UserProfile } from '../types'
 
 export const mockUser: UserProfile = {
-  name: 'Julia 🫦',
+  name: 'Dra. Simone 👩‍⚕️',
   isVerified: true,
-  avatarUrl: '/foto1.jpg',
+  avatarUrl: '/imageprofile.jpg',
   crowns: 3,
   score: 12_320_238,
   userId: '66668888',

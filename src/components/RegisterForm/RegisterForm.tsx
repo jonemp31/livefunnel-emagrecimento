@@ -181,8 +181,6 @@ export default function RegisterForm({ onSubmit, onDismiss }: RegisterFormProps)
   const [error, setError] = useState('')
   const [underageBlock, setUnderageBlock] = useState(false)
   const [closing, setClosing] = useState(false)
-  const [bgVideoEnded, setBgVideoEnded] = useState(false)
-  const bgVideoRef = useRef<HTMLVideoElement>(null)
 
   // Auto-detect mode & apply mask
   const handleContactChange = (raw: string) => {
@@ -250,18 +248,6 @@ export default function RegisterForm({ onSubmit, onDismiss }: RegisterFormProps)
 
   return (
     <div className={`reg-overlay ${closing ? 'reg-overlay--closing' : ''}`}>
-      {/* Background teaser video */}
-      <video
-        ref={bgVideoRef}
-        className={`reg-bg-video ${bgVideoEnded ? 'reg-bg-video--ended' : ''}`}
-        src="/videocriarperfilparaentrar.mp4"
-        autoPlay
-        muted
-        playsInline
-        onEnded={() => setBgVideoEnded(true)}
-      />
-      <div className={`reg-bg-scrim ${bgVideoEnded ? 'reg-bg-scrim--ended' : ''}`} />
-
       <div className={`reg-card ${closing ? 'reg-card--closing' : ''}`}>
         {onDismiss && (
           <button className="reg-close-btn" onClick={onDismiss} title="Fechar" type="button">

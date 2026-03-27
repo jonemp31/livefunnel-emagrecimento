@@ -14,9 +14,9 @@ const prefetchVideoCall = () => { import('./components/VideoCall/VideoCall') }
 const prefetchClosePage = () => { import('./components/ClosePage/ClosePage') }
 
 export default function App() {
-  const [entered, setEntered] = useState(false)
+  const [entered, setEntered] = useState(true)
   const [showTimedPopup, setShowTimedPopup] = useState(false)
-  const [inCall, setInCall] = useState(false)
+  const [inCall, setInCall] = useState(true)
   const [showClosePage, setShowClosePage] = useState(false)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const hasClickedEnter = useRef(false)
@@ -42,7 +42,7 @@ export default function App() {
     if (entered && !hasClickedEnter.current) {
       schedulePopup(20000) // 20 seconds
       // Meta Pixel: ViewContent on ProfileCard (grid 3x3)
-      if (typeof window.fbq === 'function') window.fbq('track', 'ViewContent', { content_name: 'Perfil Julia' })
+      if (typeof window.fbq === 'function') window.fbq('track', 'ViewContent', { content_name: 'Perfil Dra Simone' })
       // Prefetch next steps while user browses the profile
       prefetchRegisterForm()
       prefetchVideoCall()

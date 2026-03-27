@@ -34,7 +34,7 @@ export default function ProfileCard({ user, onEnterClick }: ProfileCardProps) {
             <AudioRoomBanner label={user.liveRoomLabel} onClick={onEnterClick} />
           )}
 
-          <SalesText name="Julia" age={22} />
+          <SalesText name="Dra. Simone" age={38} />
 
           {user.mediaContent?.length > 0 && (
             <MediaGrid items={user.mediaContent} title="Mídias" />

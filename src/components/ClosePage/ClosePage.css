@@ -65,13 +65,13 @@
   height: 88px;
   border-radius: 50%;
   padding: 3px;
-  background: linear-gradient(135deg, #ff2d78, #ff6ba3, #ff2d78);
+  background: linear-gradient(135deg, #24cf79, #1ab866, #24cf79);
   animation: closeAvatarPulse 2s ease-in-out infinite;
 }
 
 @keyframes closeAvatarPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 45, 120, 0.4); }
-  50%      { box-shadow: 0 0 0 8px rgba(255, 45, 120, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(36, 207, 121, 0.4); }
+  50%      { box-shadow: 0 0 0 8px rgba(36, 207, 121, 0); }
 }
 
 .close-page__avatar {
@@ -143,13 +143,13 @@
   padding: 14px 24px;
   border: none;
   border-radius: 28px;
-  background: linear-gradient(135deg, #ff2d78, #ff6ba3);
+  background: linear-gradient(135deg, #24cf79, #1ab866);
   color: #fff;
   font-size: 16px;
   font-weight: 700;
   cursor: pointer;
   letter-spacing: 0.02em;
-  box-shadow: 0 4px 20px rgba(255, 45, 120, 0.4);
+  box-shadow: 0 4px 20px rgba(36, 207, 121, 0.4);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -161,6 +161,117 @@
   font-size: 12px;
   color: rgba(255, 255, 255, 0.4);
   margin: 0;
+}
+
+/* ── Headline (continuação da live) ── */
+.close-page__headline {
+  text-align: center;
+  padding: 20px 20px 8px;
+}
+
+.close-page__headline-eyebrow {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.5);
+  margin: 0 0 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.close-page__headline-title {
+  font-size: 26px;
+  font-weight: 800;
+  color: #fff;
+  margin: 0 0 10px;
+  line-height: 1.25;
+}
+
+.close-page__headline-sub {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.7);
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* ── CTA Final ── */
+.close-page__cta-final {
+  padding: 32px 24px;
+  background: rgba(36, 207, 121, 0.05);
+  border-top: 1px solid rgba(36, 207, 121, 0.12);
+  border-bottom: 1px solid rgba(36, 207, 121, 0.12);
+}
+
+.close-page__cta-final-text {
+  text-align: center;
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.8);
+  margin: 0 0 14px;
+  line-height: 1.5;
+}
+
+/* ── Mistake Section ── */
+.close-page__mistake-section {
+  padding: 28px 20px;
+  text-align: center;
+}
+
+.close-page__mistake-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: #ff3b30;
+  margin: 0 0 14px;
+}
+
+.close-page__mistake-text {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.7);
+  line-height: 1.6;
+  margin: 0 0 12px;
+}
+
+.close-page__mistake-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+  margin: 20px 0;
+  padding: 0 8px;
+}
+
+.close-page__mistake-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.close-page__mistake-cta {
+  font-size: 15px;
+  color: #24cf79;
+  margin: 16px 0 0;
+  line-height: 1.5;
+}
+
+/* Plan note & disabled items */
+.close-page__plan-note {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.45);
+  margin: 0 0 10px;
+  font-style: italic;
+}
+
+.close-page__plan-note--vip {
+  color: #24cf79;
+  font-style: normal;
+  font-weight: 600;
+}
+
+.close-page__plan-list--disabled {
+  color: rgba(255, 255, 255, 0.3) !important;
 }
 
 /* ── Grid ── */
@@ -181,18 +292,18 @@
 
 .close-page__grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 3px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  padding: 0 16px;
 }
 
 .close-page__grid-item {
   position: relative;
-  aspect-ratio: 3 / 4;
   overflow: hidden;
   background: #1a1a24;
   border: none;
+  border-radius: 12px;
   padding: 0;
-  cursor: pointer;
   animation: closeGridFadeIn 0.4s ease-out both;
 }
 
@@ -201,37 +312,12 @@
   to   { opacity: 1; transform: scale(1); }
 }
 
-.close-page__grid-video {
+.close-page__grid-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-}
-
-.close-page__grid-overlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.3);
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-
-.close-page__grid-item:hover .close-page__grid-overlay,
-.close-page__grid-item--active .close-page__grid-overlay {
-  opacity: 1;
-}
-
-.close-page__grid-lock {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  font-size: 14px;
-  background: rgba(0, 0, 0, 0.55);
-  border-radius: 8px;
-  padding: 2px 5px;
+  border-radius: 12px;
 }
 
 /* ── Offer Section ── */

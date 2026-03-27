@@ -5,49 +5,51 @@ interface ClosePageProps {
 }
 
 const MEDIA_ITEMS = [
-  { id: 'c1', videoUrl: '/loira1.mp4' },
-  { id: 'c2', videoUrl: '/loira2.mp4' },
-  { id: 'c3', videoUrl: '/loira3.mp4' },
-  { id: 'c4', videoUrl: '/loira4.mp4' },
-  { id: 'c5', videoUrl: '/loira5.mp4' },
-  { id: 'c6', videoUrl: '/loira6.mp4' },
+  { id: 'c1', imgUrl: '/depo1.jpeg' },
+  { id: 'c2', imgUrl: '/depo2.png' },
+  { id: 'c3', imgUrl: '/depo3.jpeg' },
+  { id: 'c4', imgUrl: '/depo4.jpeg' },
+  { id: 'c5', imgUrl: '/depo5.jpeg' },
+  { id: 'c6', imgUrl: '/depo6.jpeg' },
 ]
 
 const TOAST_NAMES = [
-  'Pedro', 'Lucas', 'Gabriel', 'Matheus', 'Rafael',
-  'Bruno', 'Felipe', 'Gustavo', 'Thiago', 'Leonardo',
-  'André', 'Diego', 'Carlos', 'Eduardo', 'Marcelo',
-  'Rodrigo', 'Fernando', 'Vinícius', 'Henrique', 'Renato',
-  'Daniel', 'Ricardo', 'Caio', 'João', 'Murilo',
-  'Victor', 'Leandro', 'Alex', 'Fábio', 'Guilherme'
+  'Sandra', 'Mônica', 'Natalia', 'Vera', 'Vanessa',
+  'Ana Paula', 'Márcia', 'Cláudia', 'Fernanda', 'Patrícia',
+  'Luciana', 'Adriana', 'Rosana', 'Cristina', 'Denise',
+  'Elaine', 'Renata', 'Valéria', 'Andréia', 'Cintia',
+  'Sônia', 'Regina', 'Fátima', 'Sueli', 'Débora',
+  'Carla', 'Juliana', 'Tatiana', 'Roberta', 'Priscila'
 ]
 
 const FAQ_ITEMS = [
   {
-    q: '🔒 É seguro fazer o pagamento?',
-    a: 'Sim! O pagamento é feito via PIX, direto pelo app do seu banco. Não pedimos senha, cartão ou dados pessoais. É rápido, seguro e anônimo.'
+    q: '🔒 O pagamento é seguro?',
+    a: 'Sim! O pagamento é feito via PIX, direto pelo app do seu banco. Não pedimos senha, cartão ou dados pessoais. É rápido e totalmente seguro.'
   },
   {
-    q: '⏳ Quanto tempo demora pra liberar o acesso?',
-    a: 'O acesso é liberado automaticamente após a confirmação do PIX, que geralmente leva de 5 segundos a 2 minutos.'
+    q: '⏳ Quando recebo o acesso?',
+    a: 'O acesso é liberado automaticamente após a confirmação do PIX. Geralmente leva de 5 segundos a 2 minutos. Você já entra no grupo na hora.'
   },
   {
-    q: '👤 Alguém vai saber que eu comprei?',
-    a: 'Não! O pagamento via PIX não aparece com nome de conteúdo adulto na fatura. Seu acesso é 100% discreto e privado.'
+    q: '📱 Como funciona o grupo do WhatsApp?',
+    a: 'Após o pagamento, você recebe o link do grupo VIP no WhatsApp. Lá você tem acesso às receitas, acompanhamento da Dra. Simone e pode tirar dúvidas diretamente com ela.'
   },
   {
-    q: '📱 Como vou receber o conteúdo?',
-    a: 'Após o pagamento, você recebe acesso imediato ao grupo exclusivo com todas as mídias, vídeos e fotos disponíveis.'
+    q: '🍽️ Preciso fazer dieta restritiva?',
+    a: 'Não! O protocolo da Dra. Simone usa ingredientes naturais e baratos. Sem passar fome, sem cortar comida. Você vai comer melhor e emagrecer de verdade.'
   },
   {
-    q: '💰 Tem mensalidade ou cobrança recorrente?',
-    a: 'Não! É um pagamento único. Você paga uma vez e tem acesso vitalício a todo o conteúdo, sem surpresas.'
+    q: '💰 Tem mensalidade?',
+    a: 'Não! É um pagamento único. Você paga uma vez e tem acesso a todo o conteúdo. No plano VIP, o acesso é vitalício.'
+  },
+  {
+    q: '🤔 E se não funcionar pra mim?',
+    a: 'Você tem 7 dias de garantia total. Se não gostar por qualquer motivo, devolvemos 100% do valor. Sem perguntas.'
   }
 ]
 
 export default function ClosePage({}: ClosePageProps) {
-  const videoRefs = useRef<Map<string, HTMLVideoElement>>(new Map())
-  const [activeId, setActiveId] = useState<string | null>(null)
   const [showPixPopup, setShowPixPopup] = useState(false)
   const [selectedPlan, setSelectedPlan] = useState<'simples' | 'vip' | null>(null)
   const [orderBump, setOrderBump] = useState(false)
@@ -90,6 +92,7 @@ export default function ClosePage({}: ClosePageProps) {
     }, 25000 + Math.random() * 20000)
     return () => clearInterval(iv)
   }, [])
+
   useEffect(() => {
     // Meta Pixel: InitiateCheckout on ClosePage
     if (typeof window.fbq === 'function') window.fbq('track', 'InitiateCheckout')
@@ -108,7 +111,6 @@ export default function ClosePage({}: ClosePageProps) {
     setSelectedPlan(plan)
     setOrderBump(false)
     setShowPixPopup(true)
-    // Meta Pixel: AddToCart when user selects a plan
     if (typeof window.fbq === 'function') {
       window.fbq('track', 'AddToCart', {
         content_name: plan === 'vip' ? 'Plano VIP' : 'Plano Simples',
@@ -139,7 +141,6 @@ export default function ClosePage({}: ClosePageProps) {
     try {
       await navigator.clipboard.writeText(getPixCode())
     } catch {
-      /* fallback for older browsers */
       const ta = document.createElement('textarea')
       ta.value = getPixCode()
       document.body.appendChild(ta)
@@ -147,7 +148,6 @@ export default function ClosePage({}: ClosePageProps) {
       document.execCommand('copy')
       document.body.removeChild(ta)
     }
-    // Meta Pixel: Purchase on PIX code copy
     if (typeof window.fbq === 'function') {
       const base = selectedPlan === 'vip' ? 24.90 : 14.90
       const bump = orderBump ? 9.90 : 0
@@ -160,140 +160,151 @@ export default function ClosePage({}: ClosePageProps) {
     setPixCopied(true)
     setTimeout(() => setPixCopied(false), 2500)
     setTimeout(() => {
-      window.location.href = 'https://wa.me/5521969617986?text=Oi%20realizei%20a%20compra%20e%20gostaria%20de%20receber%20o%20acesso%20ao%20close%20da%20ju'
+      window.location.href = 'https://wa.me/5521969617986?text=Oi%20Dra%20Simone!%20Acabei%20de%20fazer%20o%20pagamento%20e%20quero%20receber%20meu%20acesso%20%F0%9F%92%9A'
     }, 180000)
-  }
-
-  const playVideo = (id: string) => {
-    const video = videoRefs.current.get(id)
-    if (video) {
-      video.currentTime = 0
-      video.play().catch(() => {})
-      setActiveId(id)
-    }
-  }
-
-  const pauseVideo = (id: string) => {
-    const video = videoRefs.current.get(id)
-    if (video) {
-      video.pause()
-      video.currentTime = 0
-    }
-    if (activeId === id) setActiveId(null)
-  }
-
-  const handleTouchStart = (id: string) => {
-    if (activeId && activeId !== id) pauseVideo(activeId)
-    playVideo(id)
   }
 
   return (
     <div className="close-page">
-      {/* Header */}
+      {/* ── Header ── */}
       <div className="close-page__header">
         <div style={{ width: 20 }} />
-        <span className="close-page__title">Close Friends</span>
+        <span className="close-page__title">Desafio Mounjaro de Pobre</span>
         <div style={{ width: 20 }} />
       </div>
 
-      {/* Profile section */}
-      <div className="close-page__profile">
-        <div className="close-page__avatar-ring">
-          <img src="/foto1.jpg" alt="Julia" className="close-page__avatar" />
-        </div>
-        <h1 className="close-page__name">Julia 🫦😏</h1>
-        <p className="close-page__subtitle">Close Friends · Lives Privadas · Conteúdos +18</p>
-        <div className="close-page__stats">
-          <div className="close-page__stat">
-            <span className="close-page__stat-value">205</span>
-            <span className="close-page__stat-label">Mídias</span>
-          </div>
-          <div className="close-page__stat">
-            <span className="close-page__stat-value">184</span>
-            <span className="close-page__stat-label">Membros</span>
-          </div>
-          <div className="close-page__stat">
-            <span className="close-page__stat-value">❤️</span>
-            <span className="close-page__stat-label">50.5k</span>
-          </div>
-        </div>
-        <p className="close-page__bio">
-          Oi amor, meu nome é Julia e tenho 22 aninhos. Faço faculdade em Campinas/SP e sou a loirinha com os peitos e a bunda mais gostosos que você já viu 😈🔥 <strong>Aqui tem putaria explícita, sem censura, com vídeos quentes sozinha e com convidados…</strong> Muito sexo, muitas gozadas e zero enrolação. Entra se tiver coragem! Vem ser feliz, vem? 🙈
+      {/* ── Headline — continuação da live ── */}
+      <div className="close-page__headline">
+        <p className="close-page__headline-eyebrow">Você acabou de assistir a live da Dra. Simone</p>
+        <h1 className="close-page__headline-title">
+          Agora é a <strong>sua vez</strong> de emagrecer.
+        </h1>
+        <p className="close-page__headline-sub">
+          A receita completa + acompanhamento + grupo VIP.<br />
+          Tudo o que você precisa pra começar <strong>hoje</strong>.
         </p>
       </div>
 
-      {/* CTA */}
-      <div className="close-page__cta-section">
-        <button className="close-page__cta-btn" onClick={() => document.getElementById('planos')?.scrollIntoView({ behavior: 'smooth' })}>
-          Assinar Close Friends 🔓
-        </button>
-        <p className="close-page__cta-sub">Acesso a lives privadas e conteúdos exclusivos</p>
+      {/* ── Perfil — Dra. Simone ── */}
+      <div className="close-page__profile">
+        <div className="close-page__avatar-ring">
+          <img src="/imageprofile.jpg" alt="Dra. Simone" className="close-page__avatar" />
+        </div>
+        <h2 className="close-page__name">Dra. Simone 👩‍⚕️</h2>
+        <p className="close-page__subtitle">Expert · Especialista em Emagrecimento Natural</p>
+        <div className="close-page__stats">
+          <div className="close-page__stat">
+            <span className="close-page__stat-value">5.200+</span>
+            <span className="close-page__stat-label">Mulheres</span>
+          </div>
+          <div className="close-page__stat">
+            <span className="close-page__stat-value">30 dias</span>
+            <span className="close-page__stat-label">Protocolo</span>
+          </div>
+          <div className="close-page__stat">
+            <span className="close-page__stat-value">⭐ 4.9</span>
+            <span className="close-page__stat-label">Avaliação</span>
+          </div>
+        </div>
+        <p className="close-page__bio">
+          Eu sei como é se olhar no espelho e não se reconhecer. Eu já passei por isso. Por isso criei esse protocolo — <strong>pra mulheres reais, com vida corrida, pouco tempo e pouco dinheiro.</strong> Se você chegou até aqui, é porque algo dentro de você já decidiu. Agora só falta dar o primeiro passo. 💚
+        </p>
       </div>
 
-      {/* Grid */}
+      {/* ── CTA principal ── */}
+      <div className="close-page__cta-section">
+        <button className="close-page__cta-btn" onClick={() => document.getElementById('planos')?.scrollIntoView({ behavior: 'smooth' })}>
+          Quero começar a emagrecer hoje 🔥
+        </button>
+        <p className="close-page__cta-sub">Acesso imediato · Pagamento único · Garantia de 7 dias</p>
+      </div>
+
+      {/* ── Depoimentos visuais ── */}
       <div className="close-page__grid-section">
         <h2 className="close-page__grid-title">
-          <span>🎬</span> Prévia dos Conteúdos
+          <span>💬</span> Mulheres que já transformaram seus corpos
         </h2>
         <div className="close-page__grid">
           {MEDIA_ITEMS.map((item, i) => (
-            <button
+            <div
               key={item.id}
-              className={`close-page__grid-item${activeId === item.id ? ' close-page__grid-item--active' : ''}`}
+              className="close-page__grid-item"
               style={{ animationDelay: `${i * 0.05}s` }}
-              onMouseEnter={() => playVideo(item.id)}
-              onMouseLeave={() => pauseVideo(item.id)}
-              onTouchStart={() => handleTouchStart(item.id)}
-              onTouchEnd={() => pauseVideo(item.id)}
             >
-              <video
-                ref={(el) => { if (el) videoRefs.current.set(item.id, el) }}
-                className="close-page__grid-video"
-                src={item.videoUrl}
-                muted
-                loop
-                playsInline
-                preload="metadata"
+              <img
+                className="close-page__grid-img"
+                src={item.imgUrl}
+                alt={`Depoimento ${i + 1}`}
+                loading="lazy"
               />
-              <div className="close-page__grid-overlay">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="white">
-                  <polygon points="5,3 19,12 5,21" />
-                </svg>
-              </div>
-              <div className="close-page__grid-lock">🔒</div>
-            </button>
+            </div>
           ))}
         </div>
       </div>
 
-      {/* Vacancy counter */}
+      {/* ── Contador de vagas ── */}
       <div className="close-page__vagas">
         <div className="close-page__vagas-inner">
           <span className="close-page__vagas-pulse"></span>
           <p className="close-page__vagas-text">
-            🚨 Restam apenas <strong>{vagasLeft} vagas</strong> para o Close Friends
+            🚨 Restam apenas <strong>{vagasLeft} vagas</strong> para o Desafio Mounjaro de Pobre
           </p>
         </div>
       </div>
 
-      {/* Offer section */}
+      {/* ── Seção: "O maior erro" ── */}
+      <div className="close-page__mistake-section">
+        <h2 className="close-page__mistake-title">🚨 O maior erro é tentar emagrecer sozinha</h2>
+        <p className="close-page__mistake-text">
+          Você já tentou dieta sozinha. Já baixou PDF. Já começou segunda-feira.<br />
+          E sabe o que aconteceu? <strong>Desistiu.</strong>
+        </p>
+        <p className="close-page__mistake-text">
+          Não porque você é fraca. Mas porque <strong>ninguém aguenta sozinha.</strong>
+        </p>
+        <div className="close-page__mistake-list">
+          <div className="close-page__mistake-item">
+            <span>👩‍⚕️</span>
+            <span>A Dra. Simone vai te acompanhar</span>
+          </div>
+          <div className="close-page__mistake-item">
+            <span>👯‍♀️</span>
+            <span>Outras mulheres vão estar com você</span>
+          </div>
+          <div className="close-page__mistake-item">
+            <span>📋</span>
+            <span>Você vai ter direção clara do que fazer</span>
+          </div>
+          <div className="close-page__mistake-item">
+            <span>💬</span>
+            <span>Grupo no WhatsApp pra não se sentir sozinha</span>
+          </div>
+        </div>
+        <p className="close-page__mistake-cta">
+          Dessa vez vai ser diferente. Porque <strong>dessa vez você não vai estar sozinha.</strong>
+        </p>
+      </div>
+
+      {/* ── Planos ── */}
       <div className="close-page__offer" id="planos">
-        <h2 className="close-page__offer-title">Escolha seu plano 🔓</h2>
+        <h2 className="close-page__offer-title">Escolha como você quer começar 👇</h2>
         <div className="close-page__plans">
           {/* Acesso Simples */}
           <div className="close-page__plan">
             <div className="close-page__plan-header">
-              <span className="close-page__plan-icon">🔥</span>
+              <span className="close-page__plan-icon">🔓</span>
               <h3 className="close-page__plan-name">Acesso Simples</h3>
             </div>
             <ul className="close-page__plan-list">
-              <li>✅ Acesso a 50 mídias exclusivas</li>
+              <li>✅ Acesso a 1 receita simples e exclusiva</li>
               <li>✅ Vídeos novos toda semana</li>
-              <li>✅ Conteúdos solo</li>
-              <li>❌ Lives privadas</li>
-              <li>❌ WhatsApp privado</li>
-              <li>❌ Acesso vitalício</li>
+              <li>✅ Conteúdos práticos e diretos</li>
+              <li className="close-page__plan-list--disabled">❌ Sem acompanhamento</li>
+              <li className="close-page__plan-list--disabled">❌ Sem grupo no WhatsApp</li>
+              <li className="close-page__plan-list--disabled">❌ Sem suporte da Dra</li>
+              <li className="close-page__plan-list--disabled">❌ Sem acesso vitalício</li>
             </ul>
+            <p className="close-page__plan-note">Ideal pra quem quer começar sozinha</p>
             <div className="close-page__plan-price">
               <div className="close-page__price-old">De <s>R$ 49,90</s></div>
               <div className="close-page__price-new">
@@ -304,7 +315,7 @@ export default function ClosePage({}: ClosePageProps) {
               <div className="close-page__price-info">Pagamento único</div>
             </div>
             <button className="close-page__plan-btn close-page__plan-btn--simple" onClick={() => openPix('simples')}>
-              Quero esse 🔓
+              Quero começar sozinha 🔓
             </button>
           </div>
 
@@ -316,13 +327,18 @@ export default function ClosePage({}: ClosePageProps) {
               <h3 className="close-page__plan-name">Acesso VIP Completo</h3>
             </div>
             <ul className="close-page__plan-list">
-              <li>✅ Acesso a todas as 205 mídias</li>
+              <li>✅ Acesso completo à todas as receitas e cardápios</li>
               <li>✅ Vídeos novos toda semana</li>
-              <li>✅ Conteúdos solo e com convidados</li>
-              <li>✅ Lives privadas sem censura</li>
-              <li>✅ WhatsApp privado direto comigo</li>
-              <li>✅ Acesso vitalício ao grupo VIP</li>
+              <li>✅ Conteúdos completos (passo a passo)</li>
+              <li>✅ Lives privadas com a Dra</li>
+              <li>✅ Grupo VIP no WhatsApp</li>
+              <li>✅ Acompanhamento durante 30 dias</li>
+              <li>✅ Suporte direto da Dra. Simone</li>
+              <li>✅ Acesso vitalício</li>
             </ul>
+            <p className="close-page__plan-note close-page__plan-note--vip">
+              💚 Você não vai fazer isso sozinha
+            </p>
             <div className="close-page__plan-price">
               <div className="close-page__price-old">De <s>R$ 97,00</s></div>
               <div className="close-page__price-new close-page__price-new--vip">
@@ -333,47 +349,63 @@ export default function ClosePage({}: ClosePageProps) {
               <div className="close-page__price-info">Pagamento único · Acesso imediato</div>
             </div>
             <button className="close-page__plan-btn close-page__plan-btn--vip" onClick={() => openPix('vip')}>
-              Quero Entrar Agora 🔥
+              Quero entrar no VIP agora 🔥
             </button>
           </div>
         </div>
-        <p className="close-page__offer-guarantee">🔒 Pagamento seguro · Satisfação garantida</p>
+        <p className="close-page__offer-guarantee">🔒 Pagamento seguro · Garantia de 7 dias · Sem mensalidade</p>
       </div>
 
-      {/* Depoimentos */}
+      {/* ── Depoimentos texto ── */}
       <div className="close-page__testimonials">
-        <h2 className="close-page__testimonials-title">O que os assinantes dizem 💬</h2>
+        <h2 className="close-page__testimonials-title">Quem entrou, não se arrepende 💚</h2>
         <div className="close-page__testimonials-list">
           <div className="close-page__testimonial">
             <div className="close-page__testimonial-stars">⭐⭐⭐⭐⭐</div>
-            <p className="close-page__testimonial-text">“Melhor investimento que já fiz. Conteúdo muito acima do que eu esperava, e ainda recebi acesso ao WhatsApp dela.”</p>
-            <span className="close-page__testimonial-name">Lucas M.</span>
+            <p className="close-page__testimonial-text">"Perdi 7kg em 3 semanas. Meu marido falou que eu tô parecendo outra pessoa. Chorei de alegria quando entrei naquele vestido que tava guardado faz 2 anos."</p>
+            <span className="close-page__testimonial-name">Cláudia R. · 42 anos</span>
           </div>
           <div className="close-page__testimonial">
             <div className="close-page__testimonial-stars">⭐⭐⭐⭐⭐</div>
-            <p className="close-page__testimonial-text">“Pensei que fosse golpe, mas recebi o acesso na hora. Os vídeos são incríveis e ela posta toda semana.”</p>
-            <span className="close-page__testimonial-name">Rafael S.</span>
+            <p className="close-page__testimonial-text">"Eu achei que era mais uma enganação. Mas o grupo no WhatsApp me fez continuar. Ter a Dra ali todo dia respondendo faz TODA diferença. Já eliminei 5kg e tô me sentindo linda."</p>
+            <span className="close-page__testimonial-name">Fernanda M. · 38 anos</span>
           </div>
           <div className="close-page__testimonial">
             <div className="close-page__testimonial-stars">⭐⭐⭐⭐⭐</div>
-            <p className="close-page__testimonial-text">“As lives privadas são de outro nível. Vale muito a pena, principalmente o plano VIP.”</p>
-            <span className="close-page__testimonial-name">Gustavo R.</span>
+            <p className="close-page__testimonial-text">"Tenho 51 anos e achava que pra mim não tinha mais jeito. Em 30 dias perdi 9kg. Voltei a usar biquíni. Minhas filhas não acreditam. Obrigada Dra Simone!"</p>
+            <span className="close-page__testimonial-name">Sandra L. · 51 anos</span>
+          </div>
+          <div className="close-page__testimonial">
+            <div className="close-page__testimonial-stars">⭐⭐⭐⭐⭐</div>
+            <p className="close-page__testimonial-text">"O melhor foi que não passei fome. Continuei comendo normal, só troquei umas coisas. A receita é muito simples e barata. Por R$24,90 virou minha vida do avesso."</p>
+            <span className="close-page__testimonial-name">Ana Paula S. · 45 anos</span>
           </div>
         </div>
       </div>
 
-      {/* Garantia */}
+      {/* ── Garantia ── */}
       <div className="close-page__guarantee">
         <div className="close-page__guarantee-inner">
           <span className="close-page__guarantee-icon">🛡️</span>
-          <h3 className="close-page__guarantee-title">Garantia de 7 dias</h3>
+          <h3 className="close-page__guarantee-title">Garantia incondicional de 7 dias</h3>
           <p className="close-page__guarantee-text">
-            Se você não ficar satisfeito com o conteúdo nos primeiros 7 dias, devolvemos 100% do seu dinheiro. Sem perguntas, sem burocracia.
+            Se em 7 dias você sentir que não é pra você, devolvemos <strong>100% do seu dinheiro</strong>. Sem perguntas, sem burocracia, sem enrolação. O risco é todo nosso.
           </p>
         </div>
       </div>
 
-      {/* FAQ */}
+      {/* ── CTA final ── */}
+      <div className="close-page__cta-section close-page__cta-final">
+        <p className="close-page__cta-final-text">
+          Você chegou até aqui por um motivo.<br />
+          <strong>Não deixe essa oportunidade passar.</strong>
+        </p>
+        <button className="close-page__cta-btn" onClick={() => document.getElementById('planos')?.scrollIntoView({ behavior: 'smooth' })}>
+          Quero mudar minha vida agora 💚
+        </button>
+      </div>
+
+      {/* ── FAQ ── */}
       <div className="close-page__faq">
         <h2 className="close-page__faq-title">Perguntas Frequentes</h2>
         {FAQ_ITEMS.map((item, i) => (
@@ -391,7 +423,7 @@ export default function ClosePage({}: ClosePageProps) {
         ))}
       </div>
 
-      {/* PIX Payment Popup */}
+      {/* ── PIX Payment Popup ── */}
       {showPixPopup && (
         <div className="pix-popup__overlay" onClick={() => setShowPixPopup(false)}>
           <div className="pix-popup" onClick={(e) => e.stopPropagation()}>
@@ -402,7 +434,7 @@ export default function ClosePage({}: ClosePageProps) {
               <span className="pix-popup__icon">💳</span>
               <h2 className="pix-popup__title">Pagamento via PIX</h2>
               <p className="pix-popup__plan-name">
-                {selectedPlan === 'vip' ? '👑 Acesso VIP Completo' : '🔥 Acesso Simples'}
+                {selectedPlan === 'vip' ? '👑 Acesso VIP Completo' : '🔓 Acesso Simples'}
               </p>
               <p className="pix-popup__amount">
                 R$ {getTotal()}
@@ -411,19 +443,19 @@ export default function ClosePage({}: ClosePageProps) {
 
             {/* Order Bump */}
             <div className={`pix-bump${orderBump ? ' pix-bump--active' : ''}`} onClick={() => setOrderBump(!orderBump)}>
-              <div className="pix-bump__ribbon">🎁 OFERTA ESPECIAL</div>
+              <div className="pix-bump__ribbon">🎁 OFERTA ESPECIAL — SÓ AGORA</div>
               <div className="pix-bump__inner">
                 <div className="pix-bump__check-row">
                   <div className={`pix-bump__toggle${orderBump ? ' pix-bump__toggle--on' : ''}`}>
                     {orderBump && <span>✓</span>}
                   </div>
                   <div>
-                    <h4 className="pix-bump__title">🎬 Vídeo Personalizado Exclusivo</h4>
+                    <h4 className="pix-bump__title">📋 Plano Alimentar de 30 Dias Personalizado</h4>
                     <p className="pix-bump__subtitle">Adicione ao seu pedido!</p>
                   </div>
                 </div>
                 <p className="pix-bump__desc">
-                  Se você me ajudar com um pouquinho a mais, eu vou gravar um vídeo exclusivo e personalizado só seu, do jeitinho que você quiser me pedir amor 😏
+                  Receba um plano alimentar completo de 30 dias montado pela Dra. Simone, com café da manhã, almoço, jantar e lanches — usando ingredientes baratos que você já tem em casa.
                 </p>
                 <div className="pix-bump__pricing">
                   <span className="pix-bump__old"><s>R$ 39,90</s></span>
@@ -442,7 +474,7 @@ export default function ClosePage({}: ClosePageProps) {
               <button className={`pix-popup__copy-btn${pixCopied ? ' pix-popup__copy-btn--copied' : ''}`} onClick={copyPixCode}>
                 {pixCopied ? '✅ Chave PIX copiada!' : 'Copiar código PIX 📋'}
               </button>
-              <p className="pix-popup__note">⏳ Após o pagamento, o acesso é liberado automaticamente</p>
+              <p className="pix-popup__note">⏳ Após o pagamento, você entra no grupo em minutos</p>
               <div className="pix-popup__timer">
                 <span className="pix-popup__timer-text">O código expira em</span>
                 <span className="pix-popup__timer-clock">
@@ -456,22 +488,23 @@ export default function ClosePage({}: ClosePageProps) {
           </div>
         </div>
       )}
+
       {/* Social proof toast */}
       {toast && (
         <div className={`close-page__toast${toast.visible ? ' close-page__toast--show' : ''}`}>
           <span className="close-page__toast-icon">✅</span>
           <div>
-            <p className="close-page__toast-name">{toast.name} acabou de assinar</p>
-            <p className="close-page__toast-sub">E já pode assistir a nova live ao vivo</p>
+            <p className="close-page__toast-name">{toast.name} já entrou no desafio Mounjaro de Pobre</p>
+            <p className="close-page__toast-sub">E já está no grupo do WhatsApp</p>
           </div>
         </div>
       )}
 
-      {/* Footer legal */}
+      {/* Footer */}
       <footer className="close-page__footer">
-        <p>Este site contém conteúdo exclusivo para maiores de 18 anos.</p>
+        <p>Este conteúdo é informativo e não substitui acompanhamento médico.</p>
         <p>Ao adquirir, você concorda com os termos de uso e política de privacidade.</p>
-        <p>© 2026 · Todos os direitos reservados</p>
+        <p>© 2026 · Dra. Simone · Todos os direitos reservados</p>
       </footer>
     </div>
   )

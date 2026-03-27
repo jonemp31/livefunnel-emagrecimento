@@ -6,15 +6,15 @@ const RegisterForm = lazy(() => import('../RegisterForm/RegisterForm'))
 
 // Data imports (extracted for code splitting)
 import {
-  REMOTE_VIDEO_URL_HLS, REMOTE_VIDEO_URL_HLS_2,
-  REMOTE_VIDEO_URL_MP4, REMOTE_VIDEO_URL_MP4_2,
+  REMOTE_VIDEO_URL_HLS,
+  REMOTE_VIDEO_URL_MP4,
   AVATAR_URL, CONTACT_NAME, CONTACT_HANDLE,
   HEART_EMOJIS, STORAGE_KEY, QUICK_REACTIONS,
-  getRandomTimeMessage, getLevelColor, FINAL_MESSAGES,
+  getLevelColor, FINAL_MESSAGES,
   type ChatMessage,
 } from '../../data/videoCallData'
 import { LIVE_USERS } from '../../data/videoCallUsers'
-import { LIVE_MESSAGES, CLOSE_MESSAGES, URGENCY_MESSAGES } from '../../data/videoCallMessages'
+import { TIMED_MESSAGES, BURST_TIMESTAMPS, LIVE_MESSAGES, CLOSE_MESSAGES, URGENCY_MESSAGES } from '../../data/videoCallMessages'
 
 interface VideoCallProps {
   onExit?: () => void
@@ -26,7 +26,7 @@ export default function VideoCall({ onExit, onOpenClose }: VideoCallProps) {
   const heartsContainerRef = useRef<HTMLDivElement>(null)
   const chatMessagesRef = useRef<HTMLDivElement>(null)
   const hlsRef = useRef<Hls | null>(null)
-  const video2StartTimeRef = useRef<number>(0)
+  const firedBurstsRef = useRef<Set<number>>(new Set())
 
   const [isSpeakerOn, setIsSpeakerOn] = useState(true)
   const [isTyping, setIsTyping] = useState(false)
@@ -34,14 +34,13 @@ export default function VideoCall({ onExit, onOpenClose }: VideoCallProps) {
   const [chatInput, setChatInput] = useState('')
   const liveChatTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [finalMessagesSent, setFinalMessagesSent] = useState(false)
-  const [hasJoined, setHasJoined] = useState(false)
-  const [isConnecting, setIsConnecting] = useState(true) // Auto-start connecting
+  const [hasJoined, setHasJoined] = useState(true)
+  const [isConnecting, setIsConnecting] = useState(false)
+  const [showUnmuteOverlay, setShowUnmuteOverlay] = useState(true)
   const [showEndCallConfirm, setShowEndCallConfirm] = useState(false)
   const [callEnded, setCallEnded] = useState(false)
   const [videoEnded, setVideoEnded] = useState(false)
   const [showCallEndedScreen, setShowCallEndedScreen] = useState(false)
-  const [videoPhase, setVideoPhase] = useState<1 | 'transition' | 2>(1)
-  const [transitionCountdown, setTransitionCountdown] = useState(5)
   const [isVideoLoaded, setIsVideoLoaded] = useState(false)
   const [showReconnectingFallback, setShowReconnectingFallback] = useState(false)
   const [showHeartsTip, setShowHeartsTip] = useState(false)
@@ -52,12 +51,7 @@ export default function VideoCall({ onExit, onOpenClose }: VideoCallProps) {
   const ctaShownTimesRef = useRef<Set<number>>(new Set())
   const [isRegistered, setIsRegistered] = useState(false)
   const [showRegisterOverlay, setShowRegisterOverlay] = useState(false)
-  const [hasPreviouslyAccessed] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem(STORAGE_KEY) === 'true'
-    }
-    return false
-  })
+  const [hasPreviouslyAccessed] = useState(false)
 
   const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent)
   const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent) || (isIOS && !/CriOS|iPhone.*Chrome|iPad.*Chrome/i.test(navigator.userAgent))
@@ -96,46 +90,55 @@ export default function VideoCall({ onExit, onOpenClose }: VideoCallProps) {
     }
   }, [])
 
-  // If previously accessed, show ended screen immediately
-  useEffect(() => {
-    if (hasPreviouslyAccessed && !hasJoined) {
-      setCallEnded(true)
-      setIsConnecting(false)
-    }
-  }, [hasPreviouslyAccessed, hasJoined])
+  // If previously accessed, show ended screen immediately (disabled — always allow replay)
+  // useEffect(() => {
+  //   if (hasPreviouslyAccessed && !hasJoined) {
+  //     setCallEnded(true)
+  //     setIsConnecting(false)
+  //   }
+  // }, [hasPreviouslyAccessed, hasJoined])
 
   // Auto-scroll on new messages
   useEffect(() => {
     if (chatMessages.length > 0) scrollToBottom()
   }, [chatMessages, scrollToBottom])
 
-  // Connecting → joined after 3s
-  useEffect(() => {
-    if (isConnecting && !hasJoined) {
-      const timer = setTimeout(() => {
-        setHasJoined(true)
-        setIsConnecting(false)
-      }, 3000)
-      return () => clearTimeout(timer)
-    }
-  }, [isConnecting, hasJoined])
+  // Connecting → joined (skipped — starts joined directly)
+  // useEffect(() => {
+  //   if (isConnecting && !hasJoined) {
+  //     const timer = setTimeout(() => { setHasJoined(true); setIsConnecting(false) }, 3000)
+  //     return () => clearTimeout(timer)
+  //   }
+  // }, [isConnecting, hasJoined])
 
-  // Initial chat messages from Julia
+  // Unmute overlay click handler
+  const handleUnmuteClick = useCallback(() => {
+    setShowUnmuteOverlay(false)
+    firedBurstsRef.current.clear()
+    if (remoteVideoRef.current) {
+      remoteVideoRef.current.currentTime = 0
+      remoteVideoRef.current.muted = false
+      remoteVideoRef.current.volume = 1.0
+      remoteVideoRef.current.play().catch(() => {})
+    }
+  }, [])
+
+  // Initial chat messages from Dra. Simone
   useEffect(() => {
     if (!hasJoined) return
     const initialMessages: ChatMessage[] = [
-      { id: `ju-1-${Date.now()}`, type: 'message', author: CONTACT_NAME, text: 'Oi amor! Tudo bem? 😘', isOwn: false, isHost: true },
-      { id: `ju-2-${Date.now() + 1}`, type: 'message', author: CONTACT_NAME, text: 'Que bom que conseguiu entrar na chamada', isOwn: false, isHost: true },
-      { id: `ju-3-${Date.now() + 2}`, type: 'message', author: CONTACT_NAME, text: 'Espero que goste do meu showzinho haha 😈', isOwn: false, isHost: true },
-      { id: `ju-4-${Date.now() + 3}`, type: 'message', author: CONTACT_NAME, text: 'Me manda um ❤️ se gostar do que ver, tá?', isOwn: false, isHost: true },
+      { id: `ds-1-${Date.now()}`, type: 'message', author: CONTACT_NAME, text: 'Oi gente! Sejam bem-vindas! 👩‍⚕️', isOwn: false, isHost: true },
+      { id: `ds-2-${Date.now() + 1}`, type: 'message', author: CONTACT_NAME, text: 'Que bom que vocês conseguiram entrar na live', isOwn: false, isHost: true },
+      { id: `ds-3-${Date.now() + 2}`, type: 'message', author: CONTACT_NAME, text: 'Hoje vou revelar a receita completa do Mounjaro de Pobre 🔥', isOwn: false, isHost: true },
+      { id: `ds-4-${Date.now() + 3}`, type: 'message', author: CONTACT_NAME, text: 'Mandem ❤️ pra eu saber que tão ouvindo bem!', isOwn: false, isHost: true },
     ]
     setChatMessages(initialMessages)
   }, [hasJoined])
 
-  // Save accessed flag
-  useEffect(() => {
-    if (hasJoined) localStorage.setItem(STORAGE_KEY, 'true')
-  }, [hasJoined])
+  // Save accessed flag (disabled — allow replay)
+  // useEffect(() => {
+  //   if (hasJoined) localStorage.setItem(STORAGE_KEY, 'true')
+  // }, [hasJoined])
 
   // "Toque na tela para reagir" tip — shows at start then every 35-45s
   useEffect(() => {
@@ -209,22 +212,17 @@ export default function VideoCall({ onExit, onOpenClose }: VideoCallProps) {
   }, [hasJoined])
 
   // ── CTA Card timed appearances ──
-  // Video 1: 75s | Video 2: 30s, 126s, 277s, 320s, 378s, 485s
   useEffect(() => {
     if (!hasJoined || !isVideoLoaded) return
-    const CTA_TIMES_V1 = [75]  // 1:15
-    const CTA_TIMES_V2 = [30, 126, 277, 320, 378, 485] // 0:30, 2:06, 4:37, 5:20, 6:18, 8:05
+    const CTA_TIMES = [250, 430, 700, 875, 940]  // pós-antes/depois, desejo coletivo, depoimento Carol, preço, CTA final
 
     const check = () => {
       const vid = remoteVideoRef.current
       if (!vid) return
       const t = Math.floor(vid.currentTime)
-      const times = videoPhase === 2 ? CTA_TIMES_V2 : CTA_TIMES_V1
-      const phase = videoPhase === 2 ? 2 : 1
-      for (const target of times) {
-        const key = phase * 10000 + target
-        if (t === target && !ctaShownTimesRef.current.has(key)) {
-          ctaShownTimesRef.current.add(key)
+      for (const target of CTA_TIMES) {
+        if (t === target && !ctaShownTimesRef.current.has(target)) {
+          ctaShownTimesRef.current.add(target)
           setCtaFading('in')
           setShowCtaCard(true)
           break
@@ -233,7 +231,7 @@ export default function VideoCall({ onExit, onOpenClose }: VideoCallProps) {
     }
     const iv = setInterval(check, 500)
     return () => clearInterval(iv)
-  }, [hasJoined, isVideoLoaded, videoPhase])
+  }, [hasJoined, isVideoLoaded])
 
   // ── CTA Card auto-hide after 15s ──
   useEffect(() => {
@@ -301,20 +299,26 @@ export default function VideoCall({ onExit, onOpenClose }: VideoCallProps) {
         // Bump viewer count on join
         setViewerCount(prev => prev + 1)
       } else {
-        // Determine special message pools
+        // Determine message pool based on video currentTime
         const vid = remoteVideoRef.current
-        const inVideo2 = video2StartTimeRef.current > 0
-        const inVideo2Early = inVideo2 && (Date.now() - video2StartTimeRef.current) < 90_000
-        const inVideo2Last120 = inVideo2 && vid && vid.duration > 0 && (vid.duration - vid.currentTime) <= 120
-        const roll = Math.random()
+        const currentSec = vid ? vid.currentTime : 0
+        const lastMinute = vid && vid.duration > 0 && (vid.duration - vid.currentTime) <= 60
+
         let text: string
-        if (inVideo2Last120 && roll < 0.25) {
+        // Find matching timed block for current video position
+        const timedBlock = TIMED_MESSAGES.find(b => currentSec >= b.startSec && currentSec < b.endSec)
+
+        if (lastMinute && Math.random() < 0.3) {
+          // Last 60s of video → urgency messages
           text = URGENCY_MESSAGES[Math.floor(Math.random() * URGENCY_MESSAGES.length)]
-        } else if (inVideo2Early && roll < 0.15) {
+        } else if (timedBlock && Math.random() < 0.75) {
+          // 75% chance to use timed message matching current video moment
+          text = timedBlock.messages[Math.floor(Math.random() * timedBlock.messages.length)]
+        } else if (Math.random() < 0.08) {
+          // Small chance of testimonial/validation message
           text = CLOSE_MESSAGES[Math.floor(Math.random() * CLOSE_MESSAGES.length)]
-        } else if (Math.random() < 0.06) {
-          text = getRandomTimeMessage()
         } else {
+          // General live messages
           text = LIVE_MESSAGES[Math.floor(Math.random() * LIVE_MESSAGES.length)]
         }
         setChatMessages(prev => [...prev, {
@@ -396,6 +400,63 @@ export default function VideoCall({ onExit, onOpenClose }: VideoCallProps) {
     }
   }, [hasJoined, isVideoLoaded, scrollToBottom])
 
+  // Burst watcher — polls currentTime and fires rapid message bursts at key moments
+  useEffect(() => {
+    if (!hasJoined || !isVideoLoaded) return
+    let active = true
+    const burstTimers: ReturnType<typeof setTimeout>[] = []
+
+    const addBurstMessage = () => {
+      if (!active) return
+      const vid = remoteVideoRef.current
+      const currentSec = vid ? vid.currentTime : 0
+      const user = LIVE_USERS[Math.floor(Math.random() * LIVE_USERS.length)]
+      const timedBlock = TIMED_MESSAGES.find(b => currentSec >= b.startSec && currentSec < b.endSec)
+      const pool = timedBlock ? timedBlock.messages : LIVE_MESSAGES
+      const text = pool[Math.floor(Math.random() * pool.length)]
+
+      setChatMessages(prev => [...prev, {
+        id: `burst-${Date.now()}-${Math.random()}`,
+        type: 'message' as const,
+        author: user.name,
+        text,
+        level: user.level,
+        levelColor: getLevelColor(user.level),
+        badgeEmoji: user.badge,
+        isOwn: false,
+        isHost: false,
+      }].slice(-50))
+      setTimeout(() => scrollToBottom(), 0)
+    }
+
+    const interval = setInterval(() => {
+      if (!active) return
+      const vid = remoteVideoRef.current
+      if (!vid || vid.paused) return
+      const sec = vid.currentTime
+
+      for (const marker of BURST_TIMESTAMPS) {
+        // Fire burst if video is within 1.5s after the marker and hasn't fired yet
+        if (sec >= marker.burstSec && sec < marker.burstSec + 1.5 && !firedBurstsRef.current.has(marker.burstSec)) {
+          firedBurstsRef.current.add(marker.burstSec)
+          // Schedule rapid burst messages
+          let delay = 100
+          for (let i = 0; i < marker.count; i++) {
+            delay += marker.gapMs * (0.7 + Math.random() * 0.6) // slight randomness
+            const t = setTimeout(() => { if (active) addBurstMessage() }, delay)
+            burstTimers.push(t)
+          }
+        }
+      }
+    }, 500)
+
+    return () => {
+      active = false
+      clearInterval(interval)
+      burstTimers.forEach(clearTimeout)
+    }
+  }, [hasJoined, isVideoLoaded, scrollToBottom])
+
   // Setup remote video (HLS/MP4)
   useEffect(() => {
     if (!hasJoined || !remoteVideoRef.current) return
@@ -420,7 +481,8 @@ export default function VideoCall({ onExit, onOpenClose }: VideoCallProps) {
       if (!remoteVideoRef.current || isUsingFallback) return
       cleanup()
       const video = remoteVideoRef.current
-      video.muted = false
+      // Always start muted so autoplay works; unmute overlay handles audio
+      video.muted = true
       video.volume = 1.0
       video.play().then(() => { retryCount = 0; setIsVideoLoaded(true) }).catch(() => {
         if (video?.readyState >= 2) setIsVideoLoaded(true)
@@ -550,7 +612,6 @@ export default function VideoCall({ onExit, onOpenClose }: VideoCallProps) {
   const confirmEndCall = useCallback(() => {
     if (hlsRef.current) { hlsRef.current.destroy(); hlsRef.current = null }
     if (remoteVideoRef.current) { remoteVideoRef.current.pause(); remoteVideoRef.current.src = '' }
-    localStorage.setItem(STORAGE_KEY, 'true')
     setShowEndCallConfirm(false)
     setCallEnded(true)
   }, [])
@@ -636,77 +697,12 @@ export default function VideoCall({ onExit, onOpenClose }: VideoCallProps) {
     return () => { clearInterval(interval); video.removeEventListener('timeupdate', checkTime) }
   }, [hasJoined, isVideoLoaded, finalMessagesSent, sendFinalMessages])
 
-  // Video ended → trigger transition or end
+  // Video ended → show call ended screen
   useEffect(() => {
     if (!videoEnded || !hasJoined) return
-    if (videoPhase === 1) {
-      setVideoPhase('transition')
-    }
-    if (videoPhase === 2) {
-      const timer = setTimeout(() => setShowCallEndedScreen(true), 3000)
-      return () => clearTimeout(timer)
-    }
-  }, [videoEnded, hasJoined, videoPhase])
-
-  // Transition countdown → load video 2
-  useEffect(() => {
-    if (videoPhase !== 'transition') return
-    let count = 5
-    setTransitionCountdown(5)
-    const interval = setInterval(() => {
-      count--
-      setTransitionCountdown(count)
-      if (count <= 0) {
-        clearInterval(interval)
-        const video = remoteVideoRef.current
-        if (video) {
-          video.pause()
-          // Destroy existing HLS instance if any
-          if (hlsRef.current) { hlsRef.current.destroy(); hlsRef.current = null }
-
-          const onVideo2Ready = () => {
-            setVideoEnded(false)
-            setVideoPhase(2)
-            video2StartTimeRef.current = Date.now()
-            video.play().catch(() => {})
-          }
-
-          // Try HLS first for video 2, fallback to MP4
-          if (REMOTE_VIDEO_URL_HLS_2 && video.canPlayType('application/vnd.apple.mpegurl')) {
-            // Safari native HLS
-            video.src = REMOTE_VIDEO_URL_HLS_2
-            video.load()
-            video.addEventListener('canplay', () => onVideo2Ready(), { once: true })
-            video.addEventListener('ended', () => setVideoEnded(true), { once: true })
-          } else if (REMOTE_VIDEO_URL_HLS_2 && Hls.isSupported()) {
-            // hls.js for Chrome/Firefox
-            const hls2 = new Hls({ enableWorker: true, lowLatencyMode: false, backBufferLength: 90 })
-            hlsRef.current = hls2
-            hls2.loadSource(REMOTE_VIDEO_URL_HLS_2)
-            hls2.attachMedia(video)
-            hls2.on(Hls.Events.MANIFEST_PARSED, () => onVideo2Ready())
-            hls2.on(Hls.Events.ERROR, (_e, data) => {
-              if (data.fatal) {
-                // HLS failed, fallback to MP4
-                hls2.destroy(); hlsRef.current = null
-                video.src = REMOTE_VIDEO_URL_MP4_2
-                video.load()
-                video.addEventListener('canplay', () => onVideo2Ready(), { once: true })
-              }
-            })
-            video.addEventListener('ended', () => setVideoEnded(true), { once: true })
-          } else {
-            // No HLS support, use MP4 directly
-            video.src = REMOTE_VIDEO_URL_MP4_2
-            video.load()
-            video.addEventListener('canplay', () => onVideo2Ready(), { once: true })
-            video.addEventListener('ended', () => setVideoEnded(true), { once: true })
-          }
-        }
-      }
-    }, 1000)
-    return () => clearInterval(interval)
-  }, [videoPhase])
+    const timer = setTimeout(() => setShowCallEndedScreen(true), 3000)
+    return () => clearTimeout(timer)
+  }, [videoEnded, hasJoined])
 
   // ─── Render: Call Ended screens ───────────────────────────────
   const isNaturalEnd = videoEnded && !callEnded && showCallEndedScreen
@@ -812,7 +808,7 @@ export default function VideoCall({ onExit, onOpenClose }: VideoCallProps) {
           </div>
           <div className="vc-host-info">
             <span className="vc-host-name">{CONTACT_NAME}</span>
-            <span className="vc-host-id">💎 {hostDiamonds.toLocaleString('pt-BR')}</span>
+            <span className="vc-host-id">Emagrecimento</span>
           </div>
         </div>
         <div className="vc-viewer-count">
@@ -826,22 +822,41 @@ export default function VideoCall({ onExit, onOpenClose }: VideoCallProps) {
         </button>
       </div>
 
+      {/* Unmute overlay — tap to start audio */}
+      {showUnmuteOverlay && (
+        <div className="vc-unmute-overlay" onClick={handleUnmuteClick}>
+          <div className="vc-unmute-modal">
+            <div className="vc-unmute-live-badge">🔴 AO VIVO</div>
+            <div className="vc-unmute-icon">
+              <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" />
+                <line x1="23" y1="9" x2="17" y2="15" />
+                <line x1="17" y1="9" x2="23" y2="15" />
+              </svg>
+            </div>
+            <div className="vc-unmute-text-group">
+              <h2 className="vc-unmute-title">A Live da Receita Já Começou</h2>
+              <div className="vc-unmute-divider" />
+              <p className="vc-unmute-topic-text">Perca Até 10KG de Gordura Em 30 Dias</p>
+              <p className="vc-unmute-topic-text2">Nova Receita Do Mounjaro de Pobre</p>
+            </div>
+            <button className="vc-unmute-btn" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21" /></svg>
+              Ouvir a Dra. Simone
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Remote video */}
-      <div className="vc-remote-video-container" onClick={createHeart}>
+      <div className={`vc-remote-video-container${showUnmuteOverlay ? ' vc-video-blurred' : ''}`} onClick={showUnmuteOverlay ? handleUnmuteClick : createHeart}>
         {!isVideoLoaded && (
           <div className="vc-video-loading-overlay">
             <div className="vc-video-loading-spinner" />
             <p>Carregando transmissão...</p>
           </div>
         )}
-        {/* Transition overlay between video 1 and 2 */}
-        {videoPhase === 'transition' && (
-          <div className="vc-video-loading-overlay vc-transition-overlay">
-            <div className="vc-video-loading-spinner" />
-            <p className="vc-transition-text">Carregando transmissão da live de ontem...</p>
-            <div className="vc-transition-countdown">{transitionCountdown}</div>
-          </div>
-        )}
+
         <video id="vc-remote-video" ref={remoteVideoRef} autoPlay playsInline />
         <div className="vc-video-overlay">
           {showHeartsTip && <div className="vc-hearts-tip">Toque na tela para reagir ❤️</div>}
@@ -887,13 +902,13 @@ export default function VideoCall({ onExit, onOpenClose }: VideoCallProps) {
         {showCtaCard && (
           <div className={`vc-cta-card ${ctaFading === 'in' ? 'vc-cta-card--fade-in' : ''} ${ctaFading === 'out' ? 'vc-cta-card--fade-out' : ''}`} onClick={() => { setShowCtaCard(false); setCtaFading(null); onOpenClose?.() }} style={{ cursor: 'pointer' }}>
             <div className="vc-cta-card__avatar-ring">
-              <img src="/foto1.jpg" alt="Julia" className="vc-cta-card__avatar" />
+              <img src="/imageprofile.jpg" alt="Dra. Simone" className="vc-cta-card__avatar" />
             </div>
             <div className="vc-cta-card__body">
-              <span className="vc-cta-card__name">Julia🫦😏</span>
-              <span className="vc-cta-card__text">Convidou você para o close com lives privadas e conteúdos +18...</span>
+              <span className="vc-cta-card__name">Dra. Simone 👩‍⚕️</span>
+              <span className="vc-cta-card__text">Garanta a receita completa e entre no grupo do whatsapp!</span>
             </div>
-            <span className="vc-cta-card__btn">Entrar 🙈</span>
+            <span className="vc-cta-card__btn">Eu Quero 🔥</span>
           </div>
         )}
 

@@ -1,12 +1,10 @@
 // ─── VideoCall static data — extracted for code splitting & readability ───
 
-export const REMOTE_VIDEO_URL_HLS = '/hls/videolive/master.m3u8'
-export const REMOTE_VIDEO_URL_HLS_2 = '/hls/videolive2/master.m3u8'
-export const REMOTE_VIDEO_URL_MP4 = '/videolive.mp4'
-export const REMOTE_VIDEO_URL_MP4_2 = '/videolive2.mp4'
-export const AVATAR_URL = '/foto1.jpg'
-export const CONTACT_NAME = 'Julia 🫦'
-export const CONTACT_HANDLE = '@julia'
+export const REMOTE_VIDEO_URL_HLS = '/hls/videolivemounjaropobre/master.m3u8'
+export const REMOTE_VIDEO_URL_MP4 = '/videolivemounjaropobre.mp4'
+export const AVATAR_URL = '/imageprofile.jpg'
+export const CONTACT_NAME = 'Dra. Simone 👩‍⚕️'
+export const CONTACT_HANDLE = '@dra.simone'
 export const HEART_EMOJIS = ['❤️', '💖', '💜', '💙', '💛', '🩷', '💗', '💕', '🔥', '💞', '💓', '💗', '💖', '💝', '💘', '💕', '💞', '💓', '💗', '💖', '💝', '💘']
 export const STORAGE_KEY = 'video_call_accessed'
 
@@ -114,13 +112,12 @@ export const getLevelColor = (level: number): string => {
   return '#64748b'
 }
 
-// ─── Final messages from Julia ──────────────────────────────
+// ─── Final messages from Dra. Simone ──────────────────────────────
 export const FINAL_MESSAGES = [
-  { text: 'Preciso sair da call agora amor, desculpa 😔', delay: 0 },
-  { text: 'O que vc achou da nossa chamada? Gostou? 😏', delay: 3000 },
-  { text: 'foi meio rápido, mas foi legal te ver aqui haha', delay: 4000 },
-  { text: 'Me chama no whats depois, vamos conversar mais! ❤️', delay: 3000 },
-  { text: 'ia adorar te ver de novo, anjo...', delay: 4000 },
-  { text: 'Quem sabe logo logo a gente nao marca outra, ne? 😈 Ia gostar disso?', delay: 3000 },
-  { text: 'Ate mais amor, bjim 😘😘', delay: 4000 },
+  { text: 'Gente, vou precisar encerrar a live por aqui 🥺', delay: 0 },
+  { text: 'Espero que vocês tenham aproveitado a receita completa!', delay: 3000 },
+  { text: 'Quem ainda não garantiu o acesso, corre que as vagas estão acabando 🔥', delay: 4000 },
+  { text: 'Lembrem: o desconto de hoje é só pra quem tá ao vivo agora!', delay: 3000 },
+  { text: 'Me sigam pra não perder as próximas lives 👩‍⚕️', delay: 4000 },
+  { text: 'Até a próxima, meninas! Beijos e bora emagrecer! 💚', delay: 3000 },
 ]
